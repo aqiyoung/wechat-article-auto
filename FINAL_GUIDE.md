@@ -129,4 +129,4 @@ python "C:\Users\xa-hxb\AppData\Roaming\MiClaw\SKILLs\customs\wechat-article-aut
 
 ---
 
-**版本**：1.0.4 | **最后更新**：2026-04-24 | **状态**：✅ 正常运行 | **测试**：✅ 全部通过
+**版本**：1.0.4 | **最后更新**：2026-04-24 | **状态**：✅ 正常运行 | **测试**：✅ 全部通过 | **GitHub**：✅ 已准备同步
