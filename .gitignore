@@ -1,26 +1,60 @@
 # 配置文件（包含敏感信息）
-config.json
+config/config.json
 
-# 临时文件
-*.tmp
-*.temp
+# 输出文件
+output/
+*.png
+*.jpg
+*.jpeg
+
+# Python缓存
 __pycache__/
-*.pyc
-*.pyo
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
 
-# 测试生成的文件
-*_deai.md
-*_cover.png
-
-# 系统文件
-.DS_Store
-Thumbs.db
+# 虚拟环境
+venv/
+ENV/
+env/
 
 # IDE文件
 .vscode/
 .idea/
 *.swp
 *.swo
+*~
+
+# 操作系统文件
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
 
 # 日志文件
 *.log
+logs/
+
+# 临时文件
+*.tmp
+*.temp
+temp/

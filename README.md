@@ -1,11 +1,17 @@
-# wechat-article-auto
+# 微信公众号自动化发布工具
 
-微信公众号自动化发布工具。一键完成：**去AI化润色** → **封面图生成** → **上传草稿箱**。
+一键完成：**去AI化润色** → **封面图生成** → **上传草稿箱**。
 
 ## 🚀 快速开始
 
 ```bash
-python "C:\Users\xa-hxb\AppData\Roaming\MiClaw\SKILLs\customs\wechat-article-auto\tools\publish.py" 文章.md
+# 基本用法
+python scripts/auto_polish_and_publish.py "文章标题" "内容文件.md"
+
+# 指定风格
+python scripts/auto_polish_and_publish.py "文章标题" "内容文件.md" tech
+python scripts/auto_polish_and_publish.py "文章标题" "内容文件.md" story
+python scripts/auto_polish_and_publish.py "文章标题" "内容文件.md" opinion
 ```
 
 ## 📋 功能特性
@@ -14,34 +20,51 @@ python "C:\Users\xa-hxb\AppData\Roaming\MiClaw\SKILLs\customs\wechat-article-aut
 - ✅ **封面图生成**：900×500科技感封面，支持中文字体
 - ✅ **上传草稿箱**：自动转换Markdown为微信兼容HTML
 - ✅ **智能限制处理**：自动截断超长标题和摘要
+- ✅ **多风格支持**：技术干货、故事叙事、观点评论三种风格
 - ✅ **配置验证**：内置配置检查和测试工具
 
-## 📁 文件结构
+## 📁 项目结构
 
 ```
 wechat-article-auto/
-├── SKILL.md              # 主文档（本文件）
-├── VERSION.md            # 版本历史
-├── CHANGELOG.md          # 变更记录
-├── EXAMPLES.md           # 使用示例
-├── config.json           # 微信公众号配置
-├── test_skill.py         # 自动化测试脚本
-├── validate_config.py    # 配置验证工具
-└── tools/
-    ├── publish.py        # 主发布脚本
-    └── wechat_api.py     # 微信API封装
+├── scripts/
+│   └── auto_polish_and_publish.py  # 主脚本
+├── config/
+│   ├── config.example.json         # 配置示例
+│   └── config.json                 # 实际配置（git忽略）
+├── templates/                      # 模板文件
+├── output/                         # 输出文件
+├── tools/                          # 工具脚本
+│   ├── publish.py                  # 主发布脚本
+│   └── wechat_api.py               # 微信API封装
+├── SKILL.md                        # 主文档
+├── VERSION.md                      # 版本历史
+├── CHANGELOG.md                    # 变更记录
+├── EXAMPLES.md                     # 使用示例
+├── test_skill.py                   # 自动化测试脚本
+├── validate_config.py              # 配置验证工具
+├── LICENSE                         # 许可证
+└── README.md                       # 本文件
 ```
 
 ## 🔧 配置要求
 
 ### 1. 微信公众号配置
-确保 `config.json` 包含：
+复制配置文件并填写微信公众号信息：
+
+```bash
+cp config/config.example.json config/config.json
+```
+
+编辑 `config/config.json`，填写：
+
 ```json
 {
-  "app_id": "你的微信公众号AppID",
-  "app_secret": "你的微信公众号AppSecret",
-  "default_author": "默认作者名（可选）",
-  "default_thumb_media_id": "默认封面图media_id（可选）"
+  "wechat": {
+    "app_id": "你的AppID",
+    "app_secret": "你的AppSecret",
+    "default_author": "作者名"
+  }
 }
 ```
 
@@ -54,20 +77,37 @@ pip install requests Pillow
 
 ### 完整发布（推荐）
 ```bash
-python "C:\Users\xa-hxb\AppData\Roaming\MiClaw\SKILLs\customs\wechat-article-auto\tools\publish.py" 文章.md --author "三页札记"
+python scripts/auto_polish_and_publish.py "文章标题" "内容文件.md"
 ```
 
 ### 只生成封面
 ```bash
-python "C:\Users\xa-hxb\AppData\Roaming\MiClaw\SKILLs\customs\wechat-article-auto\tools\publish.py" 文章.md --cover-only
+python tools/publish.py 文章.md --cover-only
 ```
 
 ### 跳过去AI化
 ```bash
-python "C:\Users\xa-hxb\AppData\Roaming\MiClaw\SKILLs\customs\wechat-article-auto\tools\publish.py" 文章.md --no-deai
+python tools/publish.py 文章.md --no-deai
 ```
 
 更多示例请查看 `EXAMPLES.md`
+
+## 🎨 润色风格
+
+### tech（技术干货）
+- 开门见山，先给结论
+- 步骤清晰，代码可复制
+- 加入踩坑记录和解决方案
+
+### story（故事叙事）
+- 场景化开头
+- 情节推进有起伏
+- 金句点睛
+
+### opinion（观点评论）
+- 明确立场，不模棱两可
+- 论据充分，数据支撑
+- 给出行动建议
 
 ## ⚙️ 参数说明
 
@@ -91,19 +131,17 @@ python "C:\Users\xa-hxb\AppData\Roaming\MiClaw\SKILLs\customs\wechat-article-aut
 
 ### 运行测试脚本
 ```bash
-cd "C:\Users\xa-hxb\AppData\Roaming\MiClaw\SKILLs\customs\wechat-article-auto"
 python test_skill.py
 ```
 
 ### 验证配置
 ```bash
-cd "C:\Users\xa-hxb\AppData\Roaming\MiClaw\SKILLs\customs\wechat-article-auto"
 python validate_config.py
 ```
 
 ## 📝 版本管理
 
-- **当前版本**：1.0.2
+- **当前版本**：2.1.0
 - **最后更新**：2026-04-24
 - **版本历史**：查看 `VERSION.md`
 - **变更记录**：查看 `CHANGELOG.md`
@@ -131,6 +169,12 @@ pip install requests Pillow
 ### 问题4：编码问题
 确保文件使用UTF-8编码保存
 
+### 问题5：封面图生成失败
+确保系统安装了中文字体：
+- Windows：安装微软雅黑
+- macOS：安装苹方字体
+- Linux：`sudo apt install fonts-wqy-zenhei`
+
 ## 📞 支持
 
 如有问题，请查看：
@@ -141,8 +185,10 @@ pip install requests Pillow
 
 ## 📄 许可证
 
+MIT License
+
 本skill为个人使用工具，请遵守微信公众号API使用条款。
 
 ---
 
-**版本**：1.0.2 | **最后更新**：2026-04-24 | **状态**：✅ 正常运行
+**版本**：2.1.0 | **最后更新**：2026-04-24 | **状态**：✅ 正常运行 | **GitHub**：✅ 已同步
