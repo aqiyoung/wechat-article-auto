@@ -1,0 +1,9 @@
+{
+  "app_id": "你的微信公众号AppID",
+  "app_secret": "你的微信公众号AppSecret",
+  "default_author": "你的笔名",
+  "default_thumb_media_id": "",
+  "content_format": "html",
+  "auto_deai": true,
+  "auto_cover": true
+}
