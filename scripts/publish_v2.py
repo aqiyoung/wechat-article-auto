@@ -3,8 +3,6 @@
 """
 微信公众号自动化发布工具 - 美化版
 功能：文章润色 → HTML美化 → 封面图生成 → 上传草稿箱
-作者：aqiyoung
-版本：2.0.0
 """
 
 import os
@@ -17,11 +15,17 @@ import hashlib
 import requests
 from pathlib import Path
 from datetime import datetime
-from urllib.parse import urlencode
+
+# 设置UTF-8输出编码
+if sys.platform == 'win32':
+    import io
+    sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8')
+    sys.stderr = io.TextIOWrapper(sys.stderr.buffer, encoding='utf-8')
 
 # 导入自定义模块
 sys.path.insert(0, str(Path(__file__).parent))
 from cover_generator import CoverGenerator
+from wechat_html_converter import convert_markdown_to_wechat
 
 class WeChatAutoPublisher:
     """微信公众号自动化发布工具"""
@@ -85,7 +89,7 @@ class WeChatAutoPublisher:
             with open(config_path, 'r', encoding='utf-8') as f:
                 return json.load(f)
         except FileNotFoundError:
-            print(f"❌ 配置文件不存在: {config_path}")
+            print(f"[ERROR] 配置文件不存在: {config_path}")
             print("请复制 config.example.json 为 config.json 并填写配置")
             sys.exit(1)
     
@@ -105,18 +109,18 @@ class WeChatAutoPublisher:
             if 'access_token' in data:
                 self.access_token = data['access_token']
                 self.token_expires_at = time.time() + data.get('expires_in', 7200) - 300
-                print(f"✅ 获取access_token成功")
+                print("[OK] 获取access_token成功")
                 return self.access_token
             else:
-                print(f"❌ 获取access_token失败: {data}")
+                print(f"[ERROR] 获取access_token失败: {data}")
                 return None
         except Exception as e:
-            print(f"❌ 获取access_token异常: {e}")
+            print(f"[ERROR] 获取access_token异常: {e}")
             return None
     
     def polish_article(self, content, style="tech"):
         """AI去味润色文章"""
-        print("🎨 开始AI去味润色...")
+        print("[START] 开始AI去味润色...")
         
         strategy = self.POLISH_STRATEGIES.get(style, self.POLISH_STRATEGIES["tech"])
         lines = content.split('\n')
@@ -167,25 +171,24 @@ class WeChatAutoPublisher:
         # 检查是否还有AI痕迹
         remaining_traces = [t for t in self.AI_TRACES if t in result]
         if remaining_traces:
-            print(f"⚠️  仍有AI痕迹: {', '.join(remaining_traces[:3])}")
+            print(f"[WARN] 仍有AI痕迹: {', '.join(remaining_traces[:3])}")
         else:
-            print("✅ AI痕迹已清除")
+            print("[OK] AI痕迹已清除")
         
-        print("✅ 润色完成")
+        print("[OK] 润色完成")
         return result
     
-        def markdown_to_html(self, markdown_content):
+    def markdown_to_html(self, markdown_content):
         """Markdown转HTML（使用专业转换器）"""
-        from wechat_html_converter import convert_markdown_to_wechat
         return convert_markdown_to_wechat(markdown_content)
     
     def render_html_template(self, title, content_html, author=None, digest=None):
         """使用模板渲染HTML"""
-        print("📄 渲染HTML模板...")
+        print("[START] 渲染HTML模板...")
         
         # 读取模板
         if not self.template_path.exists():
-            print(f"⚠️  模板文件不存在，使用简单HTML")
+            print("[WARN] 模板文件不存在，使用简单HTML")
             return content_html
         
         with open(self.template_path, 'r', encoding='utf-8') as f:
@@ -199,11 +202,11 @@ class WeChatAutoPublisher:
         date_str = now.strftime('%Y年%m月%d日')
         year = now.year
         
-        # 估算阅读时间（每分钟300字）
-        char_count = len(re.sub(r'[^\u4e00-\u9fa5a-zA-Z0-9]', '', content_html))
-        reading_time = max(1, char_count // 300)
+        # 计算阅读时间（约300字/分钟）
+        text_content = re.sub(r'<[^>]+>', '', content_html)
+        reading_time = max(1, len(text_content) // 300)
         
-        # 渲染模板
+        # 替换模板变量
         html = template
         html = html.replace('{{title}}', title)
         html = html.replace('{{author}}', author)
@@ -212,12 +215,12 @@ class WeChatAutoPublisher:
         html = html.replace('{{reading_time}}', str(reading_time))
         html = html.replace('{{content}}', content_html)
         
-        print("✅ HTML渲染完成")
+        print("[OK] HTML渲染完成")
         return html
     
     def generate_cover(self, title, output_path, style="tech", author=None):
         """生成封面图"""
-        print("🖼️  开始生成封面图...")
+        print("[START] 开始生成封面图...")
         
         generator = CoverGenerator()
         result = generator.generate(
@@ -231,7 +234,7 @@ class WeChatAutoPublisher:
     
     def upload_image_to_wechat(self, image_path):
         """上传图片到微信素材库"""
-        print(f"📤 上传图片到微信...")
+        print(f"[START] 上传图片到微信...")
         
         access_token = self.get_access_token()
         if not access_token:
@@ -247,18 +250,18 @@ class WeChatAutoPublisher:
             data = resp.json()
             
             if 'media_id' in data:
-                print(f"✅ 图片上传成功")
+                print("[OK] 图片上传成功")
                 return data['media_id']
             else:
-                print(f"❌ 图片上传失败: {data.get('errmsg', '未知错误')}")
+                print(f"[ERROR] 图片上传失败: {data.get('errmsg', '未知错误')}")
                 return None
         except Exception as e:
-            print(f"❌ 图片上传异常: {e}")
+            print(f"[ERROR] 图片上传异常: {e}")
             return None
     
     def create_draft(self, title, content, author=None, digest=None, cover_media_id=None):
         """创建微信公众号草稿"""
-        print(f"📝 创建草稿...")
+        print("[START] 创建草稿...")
         
         access_token = self.get_access_token()
         if not access_token:
@@ -293,13 +296,13 @@ class WeChatAutoPublisher:
             result = resp.json()
             
             if 'media_id' in result:
-                print(f"✅ 草稿创建成功")
+                print("[OK] 草稿创建成功")
                 return result['media_id']
             else:
-                print(f"❌ 草稿创建失败: {result.get('errmsg', '未知错误')}")
+                print(f"[ERROR] 草稿创建失败: {result.get('errmsg', '未知错误')}")
                 return None
         except Exception as e:
-            print(f"❌ 草稿创建异常: {e}")
+            print(f"[ERROR] 草稿创建异常: {e}")
             return None
     
     def process_article(self, article_path, style="tech", author=None, digest=None, 
@@ -308,7 +311,7 @@ class WeChatAutoPublisher:
         # 读取文章
         article_path = Path(article_path)
         if not article_path.exists():
-            print(f"❌ 文章不存在: {article_path}")
+            print(f"[ERROR] 文章不存在: {article_path}")
             return {"success": False, "error": "文章不存在"}
         
         with open(article_path, 'r', encoding='utf-8') as f:
@@ -322,7 +325,7 @@ class WeChatAutoPublisher:
             title = first_line.lstrip('#').strip()
         
         print(f"\n{'='*50}")
-        print(f"🚀 开始处理文章: {title}")
+        print(f"[PROCESS] 开始处理文章: {title}")
         print(f"{'='*50}\n")
         
         output_dir = article_path.parent
@@ -335,10 +338,10 @@ class WeChatAutoPublisher:
             polished_path = output_dir / f"{base_name}_deai.md"
             with open(polished_path, 'w', encoding='utf-8') as f:
                 f.write(polished_content)
-            print(f"💾 润色版已保存: {polished_path}")
+            print(f"[SAVE] 润色版已保存: {polished_path}")
         else:
             polished_content = content
-            print("⏭️  跳过去AI化")
+            print("[SKIP] 跳过去AI化")
         
         if cover_only:
             # 只生成封面
@@ -354,7 +357,7 @@ class WeChatAutoPublisher:
         html_path = output_dir / f"{base_name}_html.txt"
         with open(html_path, 'w', encoding='utf-8') as f:
             f.write(html_content)
-        print(f"💾 HTML已保存: {html_path}")
+        print(f"[SAVE] HTML已保存: {html_path}")
         
         # 3. 生成封面图
         cover_path = None
@@ -379,9 +382,9 @@ class WeChatAutoPublisher:
         
         print(f"\n{'='*50}")
         if draft_media_id:
-            print(f"🎉 文章处理完成！")
-            print(f"📝 草稿ID: {draft_media_id}")
-            print(f"🔗 管理地址: https://mp.weixin.qq.com/")
+            print("[SUCCESS] 文章处理完成！")
+            print(f"[DRAFT] 草稿ID: {draft_media_id}")
+            print("[LINK] 管理地址: https://mp.weixin.qq.com/")
             print(f"{'='*50}")
             return {
                 "success": True,
@@ -391,7 +394,7 @@ class WeChatAutoPublisher:
                 "html_path": str(html_path)
             }
         else:
-            print(f"❌ 文章处理失败")
+            print("[FAIL] 文章处理失败")
             print(f"{'='*50}")
             return {
                 "success": False,
@@ -400,26 +403,28 @@ class WeChatAutoPublisher:
                 "html_path": str(html_path)
             }
 
+
 def main():
-    """主函数"""
     import argparse
     
     parser = argparse.ArgumentParser(description='微信公众号自动化发布工具')
-    parser.add_argument('article', help='Markdown文章路径')
-    parser.add_argument('--author', help='作者名')
+    parser.add_argument('article', help='文章文件路径（Markdown格式）')
+    parser.add_argument('--style', default='tech', choices=['tech', 'story', 'opinion'],
+                        help='润色风格（默认：tech）')
+    parser.add_argument('--author', help='作者名称')
     parser.add_argument('--digest', help='文章摘要')
-    parser.add_argument('--style', default='tech', choices=['tech', 'story', 'opinion'], 
-                        help='润色风格 (默认: tech)')
+    parser.add_argument('--no-deai', action='store_true', help='跳过去AI化润色')
+    parser.add_argument('--no-cover', action='store_true', help='跳过封面图生成')
+    parser.add_argument('--cover-only', action='store_true', help='只生成封面图')
     parser.add_argument('--cover-style', default='tech', 
                         choices=['tech', 'ocean', 'sunset', 'forest', 'dark', 'purple'],
-                        help='封面风格 (默认: tech)')
-    parser.add_argument('--no-deai', action='store_true', help='跳过去AI化')
-    parser.add_argument('--no-cover', action='store_true', help='跳过封面生成')
-    parser.add_argument('--cover-only', action='store_true', help='只生成封面')
+                        help='封面风格（默认：tech）')
+    parser.add_argument('--config', help='配置文件路径')
     
     args = parser.parse_args()
     
-    publisher = WeChatAutoPublisher()
+    publisher = WeChatAutoPublisher(args.config)
+    
     result = publisher.process_article(
         article_path=args.article,
         style=args.style,
@@ -430,8 +435,16 @@ def main():
         cover_only=args.cover_only
     )
     
-    print("\n📊 处理结果:")
-    print(json.dumps(result, ensure_ascii=False, indent=2))
+    if result['success']:
+        print("\n[DONE] 处理成功！")
+        if result.get('draft_media_id'):
+            print(f"草稿ID: {result['draft_media_id']}")
+        if result.get('cover_path'):
+            print(f"封面图: {result['cover_path']}")
+    else:
+        print(f"\n[FAIL] 处理失败: {result.get('error', '未知错误')}")
+        sys.exit(1)
 
-if __name__ == "__main__":
+
+if __name__ == '__main__':
     main()
