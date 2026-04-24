@@ -1,0 +1,29 @@
+{
+  "wechat": {
+    "app_id": "YOUR_APP_ID",
+    "app_secret": "YOUR_APP_SECRET",
+    "default_author": "AI助手",
+    "content_source_url": "",
+    "need_open_comment": 0,
+    "only_fans_can_comment": 0
+  },
+  "cover": {
+    "width": 900,
+    "height": 500,
+    "background_color": "#1a1a2e",
+    "text_color": "#ffffff",
+    "font_size": 48,
+    "accent_color": "#e94560"
+  },
+  "polish": {
+    "default_style": "tech",
+    "remove_ai_traces": true,
+    "add_emotions": true,
+    "add_oral_expressions": true
+  },
+  "output": {
+    "directory": "./output",
+    "save_polished_content": true,
+    "save_cover_image": true
+  }
+}
